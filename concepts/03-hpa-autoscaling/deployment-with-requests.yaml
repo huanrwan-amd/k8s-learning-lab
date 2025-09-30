@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: echo-server-hpa
+  namespace: default
+  labels:
+    app: echo-server-hpa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: echo-server-hpa
+  template:
+    metadata:
+      labels:
+        app: echo-server-hpa
+    spec:
+      containers:
+      - name: echo-server
+        image: hashicorp/http-echo:latest
+        args:
+        - "-text=Hello from HPA demo!"
+        - "-listen=:8080"
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo-server-hpa
+  namespace: default
+  labels:
+    app: echo-server-hpa
+spec:
+  type: ClusterIP
+  selector:
+    app: echo-server-hpa
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+    protocol: TCP

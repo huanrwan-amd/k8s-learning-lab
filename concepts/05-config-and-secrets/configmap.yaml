@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: default
+  labels:
+    app: config-demo
+data:
+  # Configuration properties
+  app.properties: |
+    server.port=8080
+    logging.level=INFO
+    database.timeout=30
+    feature.flags=true
+  
+  # Environment-specific config
+  environment: "development"
+  debug: "true"
+  max_connections: "100"
+  
+  # JSON configuration
+  app-config.json: |
+    {
+      "api": {
+        "version": "v1",
+        "timeout": 5000,
+        "retries": 3
+      },
+      "cache": {
+        "enabled": true,
+        "ttl": 3600
+      }
+    }
+  
+  # Simple HTML page
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Config Demo</title>
+    </head>
+    <body>
+        <h1>Hello from ConfigMap!</h1>
+        <p>This content is served from a ConfigMap volume.</p>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: default
+  labels:
+    app: config-demo
+data:
+  nginx.conf: |
+    events {
+        worker_connections 1024;
+    }
+    http {
+        server {
+            listen 8080;
+            server_name localhost;
+            
+            location / {
+                root /usr/share/nginx/html;
+                index index.html;
+            }
+            
+            location /config {
+                add_header Content-Type application/json;
+                return 200 '{"message": "Hello from nginx config!", "timestamp": "$time_iso8601"}';
+            }
+        }
+    }
